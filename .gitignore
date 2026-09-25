@@ -9,3 +9,8 @@ logs/
 cookies/
 browser_profile/
 test-results/
+browser_profile*/
+browser-profiles/
+browser_profile_s1/
+browser_profile_s2/
+browser_profile_s3/
