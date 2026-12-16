@@ -51,6 +51,8 @@ class StoragePaths:
     profiles_dir: Path
     artifacts_dir: Path
     sessions_artifacts_dir: Path
+    qa_runs_dir: Path
+    qa_targets_path: Path
     tmp_dir: Path
     logs_dir: Path
     db_path: Path
@@ -64,6 +66,7 @@ class StoragePaths:
             self.profiles_dir,
             self.artifacts_dir,
             self.sessions_artifacts_dir,
+            self.qa_runs_dir,
             self.tmp_dir,
             self.logs_dir,
             self.scripts_dir,
@@ -81,6 +84,8 @@ def build_storage_paths(data_dir: Optional[Union[str, Path]] = None) -> StorageP
         profiles_dir=resolved_root / "profiles",
         artifacts_dir=resolved_root / "artifacts",
         sessions_artifacts_dir=resolved_root / "artifacts" / "sessions",
+        qa_runs_dir=resolved_root / "artifacts" / "qa_runs",
+        qa_targets_path=resolved_root / "qa_targets.json",
         tmp_dir=resolved_root / "tmp",
         logs_dir=resolved_root / "logs",
         db_path=resolved_root / "automation_suite.db",

@@ -128,6 +128,22 @@ export const api = {
   startCodegen: (payload) => requestJson("/api/codegen/start", { method: "POST", body: payload }),
   stopCodegen: () => requestJson("/api/codegen/stop", { method: "POST" }),
 
+  // QA Automation Runs
+  listQaPresets: () => requestJson("/api/qa-runs/presets"),
+  getQaTargets: () => requestJson("/api/qa-runs/targets"),
+  updateQaTargets: (payload) => requestJson("/api/qa-runs/targets", { method: "PUT", body: payload }),
+  listQaRuns: (limit = 50) => requestJson(`/api/qa-runs?limit=${encodeURIComponent(limit)}`),
+  startQaRun: (payload) => requestJson("/api/qa-runs/start", { method: "POST", body: payload }),
+  getQaRun: (runId) => requestJson(`/api/qa-runs/${encodeURIComponent(runId)}`),
+  stopQaRun: (runId) => requestJson(`/api/qa-runs/${encodeURIComponent(runId)}/stop`, { method: "POST" }),
+  deleteQaRun: (runId) => requestJson(`/api/qa-runs/${encodeURIComponent(runId)}`, { method: "DELETE" }),
+  getQaRunLogs: (runId, limit = 500) =>
+    requestJson(`/api/qa-runs/${encodeURIComponent(runId)}/logs?limit=${encodeURIComponent(limit)}`),
+  listQaRunArtifacts: (runId) =>
+    requestJson(`/api/qa-runs/${encodeURIComponent(runId)}/artifacts`),
+  qaRunArtifactUrl: (runId, relPath) =>
+    `/api/qa-runs/${encodeURIComponent(runId)}/artifacts/${relPath.split("/").map(encodeURIComponent).join("/")}`,
+
   // Profiles & Cookies
   listProfiles: () => requestJson("/api/profiles"),
   createProfile: (payload) => requestJson("/api/profiles", { method: "POST", body: payload }),

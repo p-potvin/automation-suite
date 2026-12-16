@@ -186,6 +186,18 @@ class SessionManager:
                 return True
         return False
 
+    def get_live_handle(self, session_id: str) -> Optional[RunningBrowserHandle]:
+        session = self._sessions.get(session_id)
+        return session.handle if session is not None else None
+
+    def get_live_collector(self, session_id: str) -> Optional[CaptureCollector]:
+        session = self._sessions.get(session_id)
+        return session.collector if session is not None else None
+
+    def get_live_router(self, session_id: str) -> Optional[ProxyRouter]:
+        session = self._sessions.get(session_id)
+        return session.router if session is not None else None
+
     async def _emit(self, topic: str, event_type: str, session_id: Optional[str], data: dict[str, Any]) -> None:
         if self.on_event is None:
             return

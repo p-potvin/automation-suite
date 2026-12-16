@@ -227,6 +227,7 @@ async def test_vaultnoir_six_view_spa_playwright_gui(live_ui_server: dict[str, A
             ("sessions", "Sessions & Live Capture"),
             ("vpn", "PrivadoVPN Docker Fleet"),
             ("scripts", "Playwright Scripts & Codegen"),
+            ("qa-runs", "QA Automation Runs"),
             ("profiles", "Browser Profiles & Cookie Scoping"),
             ("metrics", "Operational Metrics & KPIs"),
             ("config", "Launcher & Configuration"),
@@ -242,6 +243,7 @@ async def test_vaultnoir_six_view_spa_playwright_gui(live_ui_server: dict[str, A
             ("s", "Sessions & Live Capture"),
             ("v", "PrivadoVPN Docker Fleet"),
             ("r", "Playwright Scripts & Codegen"),
+            ("q", "QA Automation Runs"),
             ("p", "Browser Profiles & Cookie Scoping"),
             ("m", "Operational Metrics & KPIs"),
             ("c", "Launcher & Configuration"),
@@ -283,6 +285,17 @@ async def test_vaultnoir_six_view_spa_playwright_gui(live_ui_server: dict[str, A
         await page.wait_for_selector("#modal-scr-name")
         await page.locator("#modal-scr-cancel").click()
         await page.wait_for_function("() => !document.querySelector('#modal-scr-name')")
+
+        # 7b. QA Runs view: 5 preset cards + Local Targets Config editor save
+        await page.locator('.vwnr-nav a[data-view="qa-runs"]').click()
+        await page.wait_for_selector(".as-preset-card")
+        preset_count = await page.locator(".as-preset-card").count()
+        assert preset_count == 5
+        await page.locator("#qa-toggle-targets-btn").click()
+        await page.wait_for_selector("#qa-targets-panel")
+        await page.locator("#qa-tgt-codes").fill("demo=https://example.com")
+        await page.locator("#qa-targets-save-btn").click()
+        await page.wait_for_timeout(200)
 
         # 8. Profiles & Cookies view: empty state -> create profile -> add cookie -> verify mask vs Reveal
         await page.locator('.vwnr-nav a[data-view="profiles"]').click()

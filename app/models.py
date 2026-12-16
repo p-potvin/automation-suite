@@ -64,6 +64,25 @@ WsTopic = Literal[
     "vpn",
     "metrics",
     "codegen",
+    "qa_run",
+]
+
+
+QaRunKind = Literal[
+    "full_qa_crawl",
+    "shortlink_funnel",
+    "own_domain_stealth",
+    "visibility_report",
+    "firefox_profile_crawl",
+]
+QaRunStatus = Literal[
+    "queued",
+    "running",
+    "stopping",
+    "completed",
+    "failed",
+    "cancelled",
+    "challenge_detected",
 ]
 
 
@@ -568,6 +587,125 @@ EventCallback = Callable[[WsEnvelope], Awaitable[None]]
 MetricsHook = Callable[[SessionTelemetrySnapshot], None]
 ActiveProfileChecker = Callable[[str], bool]
 
+class QaTargetsConfig(BaseModel):
+    """Local-only target URLs, site codes, keywords, and selectors for QA runs."""
+
+    site_codes: dict[str, str] = Field(default_factory=dict)
+    own_domains: list[str] = Field(default_factory=list)
+    target_hostnames: list[str] = Field(default_factory=list)
+    default_keywords: list[str] = Field(default_factory=list)
+    shortlink_selector: str = "a[data-short-link]"
+    shortlink_link_name: str = ""
+    shortlink_expected_domains: list[str] = Field(default_factory=list)
+    cookie_overlay_selector: str = "#ch2-dialog"
+    cookie_overlay_accept_selector: str = "button.ch2-allow-all-btn"
+    ad_click_selectors: list[str] = Field(
+        default_factory=lambda: [
+            'a[rel*="sponsored" i][href]',
+            'a[href*="/go/" i]',
+            'a[href*="/click/" i]',
+            '[data-ad] a[href]',
+            '[id^="ad-"] a[href]',
+            '[class~="ad"] a[href]',
+            'ins a[href]',
+        ]
+    )
+    native_ad_selectors: list[str] = Field(
+        default_factory=lambda: [
+            ".aff-banner-sticky a[href]",
+            ".aff-banner-content a[href]",
+            ".aff-popover-content a[href]",
+            ".aff-interstitial-body a[href]",
+            '[id^="aff-"] a[href]',
+        ]
+    )
+    internal_link_selectors: list[str] = Field(
+        default_factory=lambda: [
+            ".st-header__nav a",
+            ".st-suggestions__list a",
+            ".st-pill a",
+            'a[href*="/videos/"]',
+            'a[href*="/category/"]',
+            'a[href*="/featured"]',
+            'a[href*="/trending"]',
+            'a[href*="/hot"]',
+            'a[href*="/new"]',
+        ]
+    )
+    video_action_selectors: dict[str, str] = Field(
+        default_factory=lambda: {
+            "like": "#like-btn",
+            "dislike": "#dislike-btn",
+            "favorite": "#details-fav-btn",
+            "featured": ".st-header__nav a",
+        }
+    )
+    account_selectors: dict[str, str] = Field(
+        default_factory=lambda: {
+            "account_link": ".st-header__account",
+            "register_tab": "#st-tab-register",
+            "register_form": "#st-register-form",
+        }
+    )
+    firefox_profile_source_dir: Optional[str] = None
+
+
+class QaRunRequest(BaseModel):
+    kind: QaRunKind
+    label: Optional[str] = None
+    engine: Optional[BrowserEngine] = None
+    headless: Optional[bool] = None
+    proxy_mode: Optional[ProxyMode] = None
+    profile_id: Optional[str] = None
+    worker_index: Optional[int] = Field(default=None, ge=0, le=50)
+    country: Optional[str] = None
+    loop_enabled: bool = False
+    loop_interval_sec: int = Field(default=900, ge=5, le=86400)
+    loop_max_cycles: int = Field(default=0, ge=0, le=10000)
+    rotate_vpn_each_cycle: bool = False
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class QaRunSummary(BaseModel):
+    id: str
+    kind: QaRunKind
+    label: str
+    status: QaRunStatus
+    engine: BrowserEngine
+    headless: bool
+    proxy_mode: ProxyMode
+    loop_enabled: bool = False
+    loop_interval_sec: int = 0
+    cycle_count: int = 0
+    started_at: int
+    ended_at: Optional[int] = None
+    params: dict[str, Any] = Field(default_factory=dict)
+    summary: dict[str, Any] = Field(default_factory=dict)
+    artifact_dir: str
+    session_ids: list[str] = Field(default_factory=list)
+    error_message: Optional[str] = None
+
+
+class QaRunPresetInfo(BaseModel):
+    kind: QaRunKind
+    title: str
+    description: str
+    default_engine: BrowserEngine
+    default_headless: bool
+    supports_loop: bool = True
+    default_params: dict[str, Any] = Field(default_factory=dict)
+    param_schema: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class QaRunLogEntry(BaseModel):
+    ts: int
+    level: str = "INFO"
+    message: str
+    cycle: int = 1
+    session_id: Optional[str] = None
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
 __all__ = [
     "ALLOWED_BIND_HOSTS",
     "ActiveProfileChecker",
@@ -596,6 +734,13 @@ __all__ = [
     "ProxyCounters",
     "ProxyMode",
     "ProxyVpnConfig",
+    "QaRunKind",
+    "QaRunLogEntry",
+    "QaRunPresetInfo",
+    "QaRunRequest",
+    "QaRunStatus",
+    "QaRunSummary",
+    "QaTargetsConfig",
     "RotationCriterion",
     "RotationEventRecord",
     "RotationPolicyConfig",

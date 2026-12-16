@@ -25,6 +25,12 @@ export const state = {
   codegenStatus: null,
   codegenLogs: [],
 
+  qaPresets: [],
+  qaTargets: null,
+  qaRuns: [],
+  selectedQaRunId: null,
+  qaLogs: {},
+
   profiles: [],
   cookiePools: [],
   selectedProfileId: null,

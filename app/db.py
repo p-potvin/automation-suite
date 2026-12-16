@@ -193,6 +193,31 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     CREATE INDEX IF NOT EXISTS idx_rotation_events_session_ts
     ON rotation_events(session_id, ts DESC)
     """,
+    """
+    CREATE TABLE IF NOT EXISTS qa_runs (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        label TEXT NOT NULL,
+        status TEXT NOT NULL,
+        engine TEXT NOT NULL,
+        headless INTEGER NOT NULL,
+        proxy_mode TEXT NOT NULL,
+        loop_enabled INTEGER NOT NULL DEFAULT 0,
+        loop_interval_sec INTEGER NOT NULL DEFAULT 0,
+        cycle_count INTEGER NOT NULL DEFAULT 0,
+        started_at INTEGER NOT NULL,
+        ended_at INTEGER,
+        params_json TEXT NOT NULL,
+        summary_json TEXT NOT NULL DEFAULT '{}',
+        artifact_dir TEXT NOT NULL,
+        session_ids_json TEXT NOT NULL DEFAULT '[]',
+        error_message TEXT
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_qa_runs_status_started
+    ON qa_runs(status, started_at DESC)
+    """,
 )
 
 

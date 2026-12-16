@@ -16,6 +16,7 @@ from app.api import (
     config_routes,
     metrics_routes,
     profile_routes,
+    qa_run_routes,
     script_routes,
     session_routes,
     vpn_routes,
@@ -26,6 +27,8 @@ from app.services.codegen_service import CodegenService
 from app.services.cookie_service import CookieService
 from app.services.metrics_service import MetricsService
 from app.services.profile_service import ProfileService
+from app.services.qa_run_service import QaRunService
+from app.services.qa_targets import QaTargetsService
 from app.services.rotation_engine import RotationEngine
 from app.services.script_service import ScriptService
 from app.services.session_manager import SessionManager
@@ -137,10 +140,26 @@ def create_app(
             profile_service=profile_service,
             on_event=ws_hub.event_callback,
         )
+        qa_targets_service = QaTargetsService(storage=resolved_storage)
+        qa_run_service = QaRunService(
+            storage=resolved_storage,
+            db=resolved_db,
+            settings=resolved_settings,
+            session_manager=session_manager,
+            vpn_fleet=vpn_fleet,
+            profile_service=profile_service,
+            targets_service=qa_targets_service,
+            on_event=ws_hub.event_callback,
+        )
 
         reconciled = await session_manager.reconcile_stale_runs()
-        if reconciled:
-            log.info("Reconciled %d stale session run(s) to 'interrupted'.", reconciled)
+        reconciled_qa = await qa_run_service.reconcile_stale_runs()
+        if reconciled or reconciled_qa:
+            log.info(
+                "Reconciled %d stale session run(s) and %d stale QA run(s).",
+                reconciled,
+                reconciled_qa,
+            )
 
         try:
             await resolved_db.prune_retention(cfg.ui.retention_days)
@@ -160,6 +179,8 @@ def create_app(
         fastapi_app.state.session_manager = session_manager
         fastapi_app.state.script_service = script_service
         fastapi_app.state.codegen_service = codegen_service
+        fastapi_app.state.qa_targets_service = qa_targets_service
+        fastapi_app.state.qa_run_service = qa_run_service
         fastapi_app.state.metrics_service = metrics_service
         fastapi_app.state.reconciled_stale_runs = reconciled
 
@@ -170,6 +191,7 @@ def create_app(
         try:
             yield
         finally:
+            await qa_run_service.shutdown()
             await metrics_service.stop()
             await session_manager.shutdown()
             await rotation_engine.stop()
@@ -187,6 +209,7 @@ def create_app(
     fastapi_app.include_router(session_routes.router)
     fastapi_app.include_router(profile_routes.router)
     fastapi_app.include_router(script_routes.router)
+    fastapi_app.include_router(qa_run_routes.router)
     fastapi_app.include_router(config_routes.router)
     fastapi_app.include_router(metrics_routes.router)
 

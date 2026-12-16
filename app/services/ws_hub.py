@@ -23,6 +23,7 @@ ALL_WS_TOPICS: frozenset[str] = frozenset(
         "vpn",
         "metrics",
         "codegen",
+        "qa_run",
     }
 )
 

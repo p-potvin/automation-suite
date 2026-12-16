@@ -7,6 +7,7 @@ import { emitState, formatRate, showModal, state, toast } from "./state.js";
 import { mountConfigView } from "./views/config_view.js";
 import { mountMetricsView } from "./views/metrics_view.js";
 import { mountProfilesView } from "./views/profiles_view.js";
+import { mountQaRunsView } from "./views/qa_runs_view.js";
 import { mountScriptsView } from "./views/scripts_view.js";
 import { mountSessionsView } from "./views/sessions_view.js";
 import { mountVpnView } from "./views/vpn_view.js";
@@ -16,6 +17,7 @@ const VIEWS = {
   sessions: { label: "Sessions", mount: mountSessionsView },
   vpn: { label: "VPN Fleet", mount: mountVpnView },
   scripts: { label: "Scripts", mount: mountScriptsView },
+  "qa-runs": { label: "QA Runs", mount: mountQaRunsView },
   profiles: { label: "Profiles", mount: mountProfilesView },
   metrics: { label: "Metrics", mount: mountMetricsView },
 };
@@ -25,6 +27,7 @@ const SHORTCUT_MAP = {
   s: "sessions",
   v: "vpn",
   r: "scripts",
+  q: "qa-runs",
   p: "profiles",
   m: "metrics",
 };
@@ -78,6 +81,12 @@ function updateTopbarPulse() {
 
   const navActive = document.getElementById("nav-active-count");
   if (navActive) navActive.textContent = String(activeCount);
+
+  const activeQaCount = state.qaRuns.filter((r) =>
+    ["queued", "running", "stopping"].includes(r.status)
+  ).length;
+  const navQa = document.getElementById("nav-qa-count");
+  if (navQa) navQa.textContent = String(activeQaCount);
 
   const navVpn = document.getElementById("nav-vpn-count");
   if (navVpn) navVpn.textContent = `${healthyVpn}/${totalVpn}`;
@@ -169,6 +178,7 @@ function showKeyboardShortcutsModal() {
         <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">S</kbd></span><span>Go to Sessions & Capture</span>
         <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">V</kbd></span><span>Go to PrivadoVPN Fleet</span>
         <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">R</kbd></span><span>Go to Scripts & Codegen</span>
+        <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">Q</kbd></span><span>Go to QA Automation Runs</span>
         <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">P</kbd></span><span>Go to Profiles & Cookies</span>
         <span class="vwnr-keys"><kbd class="vwnr-kbd">G</kbd><kbd class="vwnr-kbd">M</kbd></span><span>Go to Metrics & KPIs</span>
         <span class="vwnr-keys"><kbd class="vwnr-kbd">?</kbd></span><span>Open this shortcuts reference</span>
@@ -268,6 +278,24 @@ function handleWsEnvelope(envelope) {
   } else if (envelope.topic === "codegen" && envelope.type === "codegen.finished") {
     state.codegenStatus = envelope.data || state.codegenStatus;
     toast("Codegen recorder finished", "info", state.codegenStatus?.output_name || "");
+  } else if (envelope.topic === "qa_run") {
+    const d = envelope.data || {};
+    const rid = d.run_id || d.id;
+    if (envelope.type === "qa_run.log" && rid) {
+      if (!Array.isArray(state.qaLogs[rid])) state.qaLogs[rid] = [];
+      state.qaLogs[rid].push(d);
+      if (state.qaLogs[rid].length > 500) state.qaLogs[rid].shift();
+    } else if (rid && d.kind) {
+      const idx = state.qaRuns.findIndex((item) => item.id === rid);
+      if (idx >= 0) state.qaRuns[idx] = d;
+      else state.qaRuns.unshift(d);
+      updateTopbarPulse();
+      if (envelope.type === "qa_run.completed") {
+        toast(`QA Run ${d.status}: ${d.label || rid}`, d.status === "completed" ? "success" : "info");
+      } else if (envelope.type === "qa_run.failed") {
+        toast(`QA Run failed: ${d.label || rid}`, "error", d.error_message || "");
+      }
+    }
   }
 
   emitState("ws", envelope);

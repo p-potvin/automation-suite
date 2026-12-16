@@ -390,6 +390,33 @@
   border-radius: var(--vwnr-radius);
 }
 
+.as-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--vwnr-space-3);
+}
+
+.as-preset-card {
+  display: grid;
+  gap: var(--vwnr-space-2);
+  padding: var(--vwnr-space-3);
+  background: var(--vwnr-surface-2);
+  border: 1px solid var(--vwnr-line);
+  border-radius: var(--vwnr-radius-xl);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--vwnr-fast) var(--vwnr-ease), border-color var(--vwnr-fast) var(--vwnr-ease);
+}
+
+.as-preset-card:hover {
+  background: var(--vwnr-surface-3);
+}
+
+.as-preset-card[aria-pressed="true"] {
+  background: var(--vwnr-accent-softer);
+  border-color: var(--vwnr-accent);
+}
+
 /* ---- Charts ---- */
 
 .as-chart-card {
