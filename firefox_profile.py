@@ -26,11 +26,11 @@ def parse_profiles_ini(ini_text: str) -> list:
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1]
             current = {} if section.lower().startswith("profile") else None
-            if current:
+            if current is not None:
                 current["section"] = section
                 profiles.append(current)
             continue
-        if not current:
+        if current is None:
             continue
         eq = line.find("=")
         if eq < 0:

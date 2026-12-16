@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html class="vwnr" data-theme="light" data-accent="red" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- v0.1.0 -->
+  <title>automation-suite — Operational Console</title>
+  <link rel="stylesheet" href="/static/theme/vaultnoir.css" />
+  <link rel="stylesheet" href="/static/theme/components.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div id="vwnr-sprite-host" class="vwnr-sr" aria-hidden="true"></div>
+
+  <header class="vwnr-topbar" role="banner">
+    <a class="vwnr-brand" href="#config" data-nav="config" title="automation-suite">
+      <svg width="20" height="20" aria-hidden="true"><use href="#vwnr-bolt" /></svg>
+      <span>automation-suite</span>
+    </a>
+
+    <nav class="vwnr-nav" aria-label="Primary views">
+      <a href="#config" data-view="config">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-settings" /></svg>
+        <span>Config</span>
+        <span class="vwnr-kbd">C</span>
+      </a>
+      <a href="#sessions" data-view="sessions">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-tv" /></svg>
+        <span>Sessions</span>
+        <span class="vwnr-count" id="nav-active-count">0</span>
+      </a>
+      <a href="#vpn" data-view="vpn">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-globe" /></svg>
+        <span>VPN Fleet</span>
+        <span class="vwnr-count" id="nav-vpn-count">0/0</span>
+      </a>
+      <a href="#scripts" data-view="scripts">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-lyrics" /></svg>
+        <span>Scripts</span>
+      </a>
+      <a href="#profiles" data-view="profiles">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-users" /></svg>
+        <span>Profiles</span>
+      </a>
+      <a href="#metrics" data-view="metrics">
+        <svg width="16" height="16" aria-hidden="true"><use href="#vwnr-chart" /></svg>
+        <span>Metrics</span>
+      </a>
+    </nav>
+
+    <div class="vwnr-topbar-end">
+      <div class="vwnr-pulse" id="topbar-pulse" title="Live operational telemetry">
+        <span class="vwnr-dot off" id="ws-status-dot"></span>
+        <span id="pulse-summary">
+          <span class="vwnr-num" id="pulse-active">0</span> active
+          · <span class="vwnr-num" id="pulse-vpn">0/0</span> VPN
+          · <span class="vwnr-num" id="pulse-rate">0 B/s</span>
+        </span>
+      </div>
+
+      <div class="vwnr-accent-picker" role="group" aria-label="Accent color">
+        <button type="button" class="as-accent-swatch" data-accent-choice="red" title="Accent: Red" aria-label="Red accent"></button>
+        <button type="button" class="as-accent-swatch" data-accent-choice="sky" title="Accent: Sky" aria-label="Sky accent"></button>
+        <button type="button" class="as-accent-swatch" data-accent-choice="violet" title="Accent: Violet" aria-label="Violet accent"></button>
+        <button type="button" class="as-accent-swatch" data-accent-choice="pink" title="Accent: Pink" aria-label="Pink accent"></button>
+        <button type="button" class="as-accent-swatch" data-accent-choice="amber" title="Accent: Amber" aria-label="Amber accent"></button>
+      </div>
+
+      <button type="button" class="vwnr-icon-btn" id="theme-toggle-btn" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <svg width="18" height="18" aria-hidden="true"><use id="theme-toggle-icon" href="#vwnr-moon" /></svg>
+      </button>
+
+      <button type="button" class="vwnr-icon-btn" id="keys-help-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg width="18" height="18" aria-hidden="true"><use href="#vwnr-keyboard" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app-main" class="as-main" tabindex="-1"></main>
+
+  <div id="app-modal-root"></div>
+  <div id="app-toasts" class="vwnr-toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
