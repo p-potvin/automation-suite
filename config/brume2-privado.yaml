@@ -1,0 +1,39 @@
+browser:
+  engine: "patchright"
+  headless: false
+  launch_mode: "direct"
+
+stealth:
+  enabled: true
+  humanizer_enabled: true
+  mouse_paths_enabled: true
+  webrtc_disabled: true
+
+proxy:
+  mode: "static_proxy"
+  static_proxy_url: "http://100.67.11.5:18898"
+  allow_direct_fallback: false
+
+rotation:
+  enabled: true
+  per_session: false
+  on_error_failover: true
+  strategy: "vpn10_rotate"
+  allowed_countries:
+    - "USA"
+    - "Canada"
+    - "United Kingdom"
+    - "France"
+    - "Germany"
+    - "Netherlands"
+    - "Switzerland"
+    - "Sweden"
+
+presets:
+  brume2_privado:
+    proxy_url: "http://100.67.11.5:18898"
+    ssh_host: "root@100.67.11.5"
+    rotate_cmd: "/usr/local/bin/rotate-privado-vpn.sh"
+    state_file: "/etc/privadovpn/rotator-state.json"
+  brume2_residential:
+    proxy_url: "http://100.67.11.5:8888"
